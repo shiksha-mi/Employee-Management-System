@@ -1,0 +1,46 @@
+{
+  "name": "employee-management-system",
+  "version": "1.0.0",
+  "description": "Employee Management System Desktop App",
+  "main": "main.js",
+  "author": "Shiksha Mishra",
+  "license": "ISC",
+  "type": "commonjs",
+
+  "scripts": {
+    "electron": "electron .",
+    "dist": "electron-builder"
+  },
+
+ "build": {
+  "appId": "com.ems.desktop",
+  "productName": "Employee Management System",
+
+  "directories": {
+    "output": "dist"
+  },
+
+  "files": [
+    "main.js",
+    "package.json",
+    "frontened/dist/**/*",
+    "server/**/*",
+    "server/node_modules/**/*"
+  ],
+
+  "asar": true,
+
+  "asarUnpack": [
+    "server/**/*",
+    "server/node_modules/**/*"
+  ],
+
+  "win": {
+    "target": "nsis"
+  }
+},
+  "devDependencies": {
+    "electron": "^43.2.0",
+    "electron-builder": "^26.15.3"
+  }
+}

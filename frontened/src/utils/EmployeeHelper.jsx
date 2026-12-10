@@ -50,7 +50,7 @@ export const EmployeeButtons = ({ _id, onDelete }) => {
 
     try {
       const response = await axios.delete(
-        `http://localhost:5000/api/employee/${_id}`,
+        `http://127.0.0.1:5000/api/employee/${_id}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

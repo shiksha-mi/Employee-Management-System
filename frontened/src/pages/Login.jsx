@@ -25,16 +25,24 @@ const Login = () => {
       );
 
       if (response.data.success) {
-  // Save token first
+
+  console.log("Step 1: Login successful");
+
   localStorage.setItem("token", response.data.token);
 
-  // Fetch latest user details
+  console.log("Step 2: Token saved");
+
   await login(response.data.user);
 
-  // Redirect
+  console.log("Step 3: User stored");
+
+  console.log("User:", response.data.user);
+
   if (response.data.user.role === "admin") {
+    console.log("Step 4: Navigating to admin dashboard");
     navigate("/admin-dashboard");
   } else {
+    console.log("Step 4: Navigating to employee dashboard");
     navigate("/employee-dashboard");
   }
 }

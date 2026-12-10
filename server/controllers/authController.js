@@ -5,63 +5,85 @@ import bcrypt from "bcrypt";
 import OTP from "../models/Otp.js";
 import crypto from "crypto";
 import sendEmail from "../utils/sendEmail.js";
+import mongoose from "mongoose";
 
 const login = async (req, res) => {
   try {
+    console.log("========== LOGIN ==========");
+    console.log("Request Body:", req.body);
+
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    console.log("Received email:", email);
+    console.log("Database:", mongoose.connection.name);
 
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: "User Not Found",
-      });
-    }
+    const users = await User.find();
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    console.log("Total Users:", users.length);
 
-    if (!isMatch) {
-      return res.status(404).json({
-        success: false,
-        error: "Wrong Password",
-      });
-    }
+    users.forEach((u) => console.log(u.email));
 
-    const employee = await Employee.findOne({
-      userId: user._id,
-    }).populate("department", "dep_name");
+    const user = await User.findOne({
+  email: email.trim(),
+});
 
-    const token = jwt.sign(
-      {
-        _id: user._id,
-        role: user.role,
-      },
-      process.env.JWT_KEY,
-      {
-        expiresIn: "10d",
-      }
-    );
+console.log("Found User:", user);
 
-    return res.status(200).json({
-      success: true,
-      token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        profileImage: user.profileImage,
-        department: employee?.department?.dep_name || "N/A",
-      },
-    });
+if (!user) {
+  return res.status(404).json({
+    success: false,
+    error: "User Not Found",
+  });
+}
+
+const isMatch = await bcrypt.compare(password, user.password);
+
+console.log("Password Match:", isMatch);
+
+if (!isMatch) {
+  return res.status(404).json({
+    success: false,
+    error: "Wrong Password",
+  });
+}
+
+const employee = await Employee.findOne({
+  userId: user._id,
+}).populate("department", "dep_name");
+
+const token = jwt.sign(
+  {
+    _id: user._id,
+    role: user.role,
+  },
+  process.env.JWT_KEY,
+  {
+    expiresIn: "10d",
+  }
+);
+
+return res.status(200).json({
+  success: true,
+  token,
+  user: {
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    profileImage: user.profileImage,
+    department: employee?.department?.dep_name || "N/A",
+  },
+});
   } catch (error) {
+    console.log(error);
+
     return res.status(500).json({
       success: false,
       error: error.message,
     });
   }
 };
+
 
 const verify = async (req, res) => {
   try {
@@ -269,6 +291,8 @@ const verifyOTP = async (req, res) => {
 const resetPassword = async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    console.log("Email received:", email);
 
     const user = await User.findOne({ email });
 

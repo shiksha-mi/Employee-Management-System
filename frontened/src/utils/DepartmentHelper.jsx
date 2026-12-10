@@ -43,7 +43,7 @@ export const DepartmentButtons = ({ _id, onDelete }) => {
 
     try {
       const response = await axios.delete(
-        `http://localhost:5000/api/department/${_id}`,
+        `http://127.0.0.1:5000/api/department/${_id}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

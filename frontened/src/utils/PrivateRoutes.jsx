@@ -9,6 +9,8 @@ const PrivateRoutes = ({children}) => {
     if (loading) {
       return <div>Loading...</div>; // Show a loading indicator while checking authentication
     }
+    console.log("User:", user);
+    console.log("Loading:", loading);
 
     return user ? children : <Navigate to = "/login"/>// Render children if authenticated, otherwise show access denied message
 }
